@@ -411,6 +411,44 @@ function! Test_RenameProjectByName_warns_on_bad_args()
   call assert_match('Project not found: \[no-such-project\]', execute('messages'))
 endfunction
 
+" ---------------------------------------------------------------- completion
+
+function! Test_ListDirs_lists_hidden_folders_only_for_dot_input()
+  let dir = Helper_TmpDir('list-dirs')
+  call mkdir(dir.'/.hidden/inner', 'p')
+  call mkdir(dir.'/visible')
+  call mkdir(dir.'/abc')
+  let short = project#ReplaceHomeWithTide(dir)
+
+  let all = project#ListDirs(dir.'/', '', 0)
+  call assert_equal(sort([short.'/abc', short.'/visible']), sort(all))
+
+  " A dot matches literally, so '.h' does not match 'abc' or 'visible'
+  call assert_equal([short.'/.hidden/'], project#ListDirs(dir.'/.h', '', 0))
+  call assert_equal([short.'/.hidden/'], project#ListDirs(dir.'/.', '', 0))
+
+  " Paths under a hidden folder complete as usual
+  call assert_equal([short.'/.hidden/inner/'],
+        \ project#ListDirs(dir.'/.hidden/', '', 0))
+endfunction
+
+function! Test_AddProject_accepts_hidden_folder()
+  let dir = Helper_TmpDir('add-hidden')
+  call mkdir(dir.'/.dotproject/sub', 'p')
+  let projects = project#GetProjects()
+  try
+    for path in [dir.'/.dotproject', dir.'/.dotproject/sub']
+      let [error, project] = s:Call('AddProject', path)
+      call assert_equal(0, error)
+      call assert_equal(path, project.fullpath)
+    endfor
+    call assert_equal('.dotproject', projects[-2].name)
+    call assert_equal('sub', projects[-1].name)
+  finally
+    call filter(projects, {_, p -> stridx(p.fullpath, dir) != 0})
+  endtry
+endfunction
+
 " ---------------------------------------------------------------- loading
 
 function! Test_SourcePluginConfigFiles_skips_duplicate_projects()

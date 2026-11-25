@@ -397,11 +397,18 @@ function! project#ListDirs(path, L, P)
   endif
 
   let dirs = split(globpath(head, '*'), "\n")
+  " Hidden folders like .config are listed only when the input starts with a
+  " dot, the same as shell completion
+  if tail =~ '^\.'
+    let hidden = split(globpath(head, '.*'), "\n")
+    call filter(hidden, {_, val -> fnamemodify(val, ':t') !~ '^\.\.\?$'})
+    let dirs = hidden + dirs
+  endif
   call map(dirs,
         \{_, val -> s:ReplaceBackSlash(val)})
 
   call filter(dirs,
-        \{_, val -> match(s:GetPathTail(val), tail) != -1})
+        \{_, val -> match(s:GetPathTail(val), escape(tail, '.')) != -1})
   call filter(dirs,
         \{_, val -> isdirectory(expand(val))})
   call map(dirs,
