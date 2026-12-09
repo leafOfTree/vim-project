@@ -853,6 +853,22 @@ function! s:GetProjectByName(name, projects)
   return {}
 endfunction
 
+function! project#OpenWorktree(path)
+  for project in s:projects
+    if resolve(project.fullpath) ==# resolve(a:path)
+      return project#OpenProject(project)
+    endif
+  endfor
+  if !isdirectory(a:path)
+    call project#Warn('Worktree directory is unavailable: '.a:path)
+    return 1
+  endif
+  let project = {'fullpath': a:path, 'name': fnamemodify(a:path, ':t'),
+        \'path': fnamemodify(a:path, ':h'), 'note': '', 'option': {}}
+  call s:InitProjectConfig(project)
+  return project#OpenProject(project)
+endfunction
+
 function! project#OpenProjectByName(name)
   let project = s:GetProjectByName(a:name, s:projects)
   if !empty(project)
@@ -1368,13 +1384,25 @@ function! s:SourceFile(file)
   endif
 endfunction
 
+function! s:HeadFile()
+  let dir = s:project.fullpath.'/.git'
+  if filereadable(dir)
+    let [code, lines, _] = project#RunCommand(['git', 'rev-parse', '--absolute-git-dir'], s:project.fullpath)
+    if code || empty(lines)
+      return ''
+    endif
+    let dir = lines[0]
+  endif
+  return dir.'/HEAD'
+endfunction
+
 function! s:FindBranch()
   if !project#config#Get('check_branch_when_use_session') || !project#config#Get('use_session')
     let s:branch = s:branch_default
     return
   endif
 
-  let head_file = s:project.fullpath.'/.git/HEAD'
+  let head_file = s:HeadFile()
   if filereadable(head_file)
     let head = join(readfile(head_file), "\n")
     let s:branch = matchstr(head, 'refs\/heads\/\zs.*')
@@ -1491,7 +1519,7 @@ function! s:StartWatchJob()
 endfunction
 
 function! s:GetWatchCmd()
-  let head_file = s:project.fullpath.'/.git/HEAD'
+  let head_file = s:HeadFile()
   if filereadable(head_file)
     call s:Debug('Watching .git head file: '.head_file)
     return ['tail', '-n0', '-F', head_file]

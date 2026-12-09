@@ -40,7 +40,7 @@ git clone https://github.com/leafOfTree/vim-project ~/.vim/pack/plugins/start/vi
 
 For icons, add a [Nerd Font](https://github.com/ryanoasis/nerd-fonts) with [nerdfont.vim](https://github.com/lambdalisue/nerdfont.vim), and [glyph-palette.vim](https://github.com/lambdalisue/glyph-palette.vim) to color them.
 
-To uninstall, remove the plugin and `config_home` (`~/.vim/vim-project-config` by default).
+Before uninstalling, use `git worktree move` to move any worktrees you want to keep outside `config_home`. Then remove the plugin and `config_home` (`~/.vim/vim-project-config` by default).
 
 </details>
 
@@ -212,6 +212,7 @@ Merge conflicts: a pull or branch merge that stops on conflicts opens the Unmerg
 
 - `:ProjectGitLog` searches commits by message, author or hash, with the changed files of the selected one beside it.
 - `:ProjectGitFileHistory` shows the commits of the current file, or of the selected lines, with their diffs.
+- `:ProjectGitWorktree` lists worktrees. Press Enter to open a worktree or select New Worktree and enter a branch name to create one under `config_home/worktrees/`, grouped by repository. Ctrl-O removes the selected worktree after confirmation.
 - `:ProjectGitBranch` switches, creates and merges branches. It fetches remotes in the background and refreshes the list when done.
 - `:ProjectGitTag` checks out and creates tags.
 

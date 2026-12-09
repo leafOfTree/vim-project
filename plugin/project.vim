@@ -52,6 +52,7 @@ command ProjectGitCommit call project#git#Status()
 
 command ProjectGitStatus call project#git#Status()
 
+command ProjectGitWorktree call project#git_worktree#Show()
 command ProjectGitBranch call project#git_branch#Show()
 
 command ProjectGitTag call project#git_tag#Show()

@@ -92,3 +92,23 @@ function! Test_branch_list_fetches_in_background()
     call s:CloseRepo(repo)
   endtry
 endfunction
+
+function! Test_open_linked_worktree_from_picker()
+  let repo = s:OpenRepo('worktree picker', 'feature.txt')
+  let storage = fnamemodify($vim_project_config, ':h').'/worktrees'
+  try
+    call feedkeys("New Worktree\<CR>demo\<CR>", 't')
+    ProjectGitWorktree
+    let paths = globpath(storage, '*/demo', 0, 1)
+    call assert_equal(1, len(paths))
+    let path = paths[0]
+    call assert_equal('demo', trim(s:Git(path, 'branch --show-current')))
+    call feedkeys("\<C-u>demo\<CR>", 't')
+    ProjectGitWorktree
+    call assert_equal(resolve(path), resolve($vim_project))
+    call assert_equal(resolve(trim(s:Git(path, 'rev-parse --absolute-git-dir')).'/HEAD'),
+          \ resolve(Helper_Call('autoload/project.vim', 'HeadFile', [])))
+  finally
+    call s:CloseRepo(repo)
+  endtry
+endfunction
