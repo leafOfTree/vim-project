@@ -716,6 +716,18 @@ function! s:WatchOnVimQuit()
   augroup END
 endfunction
 
+function! s:ChangeDirectory(path)
+  if exists('*chdir')
+    return chdir(a:path)
+  endif
+  " Neovim 0.5 has no chdir(). Preserve the current directory scope.
+  let previous = getcwd()
+  let scope = haslocaldir()
+  let cmd = scope == 1 ? 'lcd' : scope == 2 ? 'tcd' : 'cd'
+  execute 'noautocmd '.cmd fnameescape(a:path)
+  return previous
+endfunction
+
 " Return [exit code, stdout lines, stderr lines] from the project directory.
 function! project#RunCommand(argv, ...)
   let cwd = get(a:000, 0, $vim_project)
@@ -755,13 +767,13 @@ function! project#RunCommand(argv, ...)
   try
     if !exists('*job_start')
       " Minimal Vim builds can only launch external programs through systemlist().
-      let previous = chdir(cwd)
+      let previous = s:ChangeDirectory(cwd)
       try
         let cmd = join(map(copy(a:argv), 'shellescape(v:val)'))
         let lines = systemlist(cmd.' 2>'.shellescape(err))
         return [v:shell_error, lines, filereadable(err) ? readfile(err) : []]
       finally
-        call chdir(previous)
+        call s:ChangeDirectory(previous)
       endtry
     endif
     let job = job_start(a:argv, {'cwd': cwd, 'in_io': 'null',
@@ -804,7 +816,7 @@ function! project#RunShellCmd(cmd, ...)
   endif
   let previous = getcwd()
   try
-    if empty($vim_project) || empty(chdir($vim_project))
+    if empty($vim_project) || empty(s:ChangeDirectory($vim_project))
       call project#Warn('Project directory is unavailable')
       return []
     endif
@@ -814,7 +826,7 @@ function! project#RunShellCmd(cmd, ...)
     call project#Warn(v:exception)
     return []
   finally
-    call chdir(previous)
+    call s:ChangeDirectory(previous)
   endtry
 
   if v:shell_error

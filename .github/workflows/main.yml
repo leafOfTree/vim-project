@@ -97,8 +97,8 @@ jobs:
           sudo apt-get -y install libncurses-dev
           git clone --depth 1 --branch ${{ matrix.version }} https://github.com/vim/vim /tmp/vim-src
           cd /tmp/vim-src
-          # Old code with newer gcc: keep implicit declarations as warnings
-          CFLAGS="-O2 -Wno-error=implicit-function-declaration" \
+          # The terminal-library probe uses implicit int in main().
+          CFLAGS="-O2 -std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration" \
             ./configure --prefix="$HOME/vim" --with-features=huge --enable-gui=no --without-x
           make -j"$(nproc)"
           make install

@@ -225,6 +225,12 @@ Merge conflicts: a pull or branch merge that stops on conflicts opens the Unmerg
 | branches | <kbd>Ctrl-o</kbd> | merge into the current branch (asks first) |
 | tags | <kbd>Enter</kbd> | check out, or create one from `New Tag` |
 
+### Work on a branch in a separate directory
+
+1. From the starting branch, run `:ProjectGitWorktree`, select **New Worktree**, and enter `demo`. Git uses the existing `demo` branch or creates it from the current commit.
+2. Open `:ProjectGitWorktree` again and select `demo`. Make your changes there and commit them with `:ProjectGitCommit`.
+3. To merge back into `main`, use `:ProjectGitWorktree` to open the checkout for `main`. In `:ProjectGitBranch`, highlight `demo`, press <kbd>Ctrl-o</kbd>, and confirm **Merge demo into main?**.
+
 ### Sessions and project config
 
 - `use_session` saves and restores the windows and buffers of each project; with `check_branch_when_use_session`, one per git branch.
@@ -301,6 +307,7 @@ All of them can be changed with `list_mappings`. Typed characters are highlighte
 | `:ProjectGitLog` | search the git log |
 | `:ProjectGitFileHistory` | history of the file or selected lines |
 | `:ProjectGitBranch` / `:ProjectGitTag` | branches / tags |
+| `:ProjectGitWorktree` | create, open or remove a worktree |
 | `:ProjectRoot` | open the project root |
 | `:ProjectConfig` / `:ProjectAllConfig` | edit the project's `init.vim` / the project list |
 | `:ProjectConfigReload` | write all buffers and reopen the project |
