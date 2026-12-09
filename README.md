@@ -212,7 +212,7 @@ Merge conflicts: a pull or branch merge that stops on conflicts opens the Unmerg
 
 - `:ProjectGitLog` searches commits by message, author or hash, with the changed files of the selected one beside it.
 - `:ProjectGitFileHistory` shows the commits of the current file, or of the selected lines, with their diffs.
-- `:ProjectGitWorktree` lists worktrees. Press Enter to open a worktree or select New Worktree and enter a branch name to create one under `config_home/worktrees/`, grouped by repository. Press <kbd>Ctrl-d</kbd> to remove the selected worktree after confirmation. Its branch is kept.
+- `:ProjectGitWorktree` lists worktrees. Press Enter to open a worktree or select New Worktree and enter a branch name to create one in the main project’s config directory under `worktrees/`. Press <kbd>Ctrl-d</kbd> to remove the selected worktree after confirmation. Its branch is kept.
 - `:ProjectGitBranch` switches, creates and merges branches. It fetches remotes in the background and refreshes the list when done.
 - `:ProjectGitTag` checks out and creates tags.
 
@@ -228,7 +228,7 @@ Merge conflicts: a pull or branch merge that stops on conflicts opens the Unmerg
 ### Work on a branch in a separate directory
 
 1. From the starting branch, run `:ProjectGitWorktree`, select **New Worktree**, and enter `demo`. Git uses the existing `demo` branch or creates it from the current commit.
-2. Open `:ProjectGitWorktree` again and select `demo`. Make your changes there and commit them with `:ProjectGitCommit`.
+2. The plugin opens `demo` automatically and shows its path. Make your changes there and commit them with `:ProjectGitCommit`.
 3. To merge back into `main`, use `:ProjectGitWorktree` to open the checkout for `main`. In `:ProjectGitBranch`, highlight `demo`, press <kbd>Ctrl-o</kbd>, and confirm **Merge demo into main?**.
 
 ### Sessions and project config

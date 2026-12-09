@@ -865,6 +865,21 @@ function! s:GetProjectByName(name, projects)
   return {}
 endfunction
 
+function! project#WorktreeDirectory(main)
+  " Git reports physical paths. Keep the project's configured spelling
+  " when it was opened through a symlink.
+  let main = a:main
+  for path in s:project_history
+    if resolve(path) ==# a:main
+      let main = path
+      break
+    endif
+  endfor
+  let project = {'name': fnamemodify(main, ':t'), 'path': fnamemodify(main, ':h')}
+  call s:InitProjectConfig(project)
+  return project#GetProjectConfigPath(s:config_home, project).'/worktrees'
+endfunction
+
 function! project#OpenWorktree(path)
   for project in s:projects
     if resolve(project.fullpath) ==# resolve(a:path)

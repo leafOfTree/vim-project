@@ -4,12 +4,12 @@ function! project#git_worktree#Show()
     return
   endif
   let root = get(project#CommandOutput(['git', 'rev-parse', '--show-toplevel'], 0), 0, '')
-  let s:items = [{'row': '+ New Worktree'}]
+  let worktrees = []
   for line in lines
     if line =~# '^worktree '
       let path = strpart(line, 9)
       let item = {'path': path, 'label': '', 'bare': 0, 'current': resolve(path) ==# resolve(root)}
-      call add(s:items, item)
+      call add(worktrees, item)
     elseif line =~# '^branch refs/heads/'
       let item.label = strpart(line, 18)
     elseif line ==# 'detached' || line ==# 'bare'
@@ -18,16 +18,23 @@ function! project#git_worktree#Show()
     endif
   endfor
   " Git lists the main worktree first, including from a linked checkout.
-  if len(s:items) < 2
+  if empty(worktrees)
     return
   endif
-  let main = s:items[1].path
-  let repo = {'name': fnamemodify(main, ':t'), 'path': fnamemodify(main, ':h')}
-  let storage = fnamemodify($vim_project_config, ':h').'/worktrees'
-  let s:worktree_dir = project#GetProjectConfigPath(storage, repo)
-  for item in s:items[1:]
-    let item.row = (item.current ? '* ' : '  ').item.label.'  '.item.path
+  let s:main_worktree = worktrees[0].path
+  let columns = project#list#Tabulate(worktrees, ['label'])
+  let s:items = []
+  for idx in range(len(worktrees))
+    let item = worktrees[idx]
+    let item.row = (item.current ? '* ' : '  ').columns[idx].label.'  '.project#ReplaceHomeWithTide(item.path)
+    if item.current
+      call add(s:items, item)
+    else
+      call insert(s:items, item)
+    endif
   endfor
+  call add(s:items, {'separator': 1, 'row': '  '.repeat('-', 46)})
+  call add(s:items, {'row': '+ New Worktree'})
   call project#list#Open({
         \'type': 'GIT_WORKTREE', 'prompt': 'Open a worktree:',
         \'Init': function('s:Update'), 'Update': function('s:Update'),
@@ -43,16 +50,20 @@ function! s:Update(input)
   call project#list#HighlightCurrentLine(len(state.list))
   call project#list#HighlightInputChars(a:input)
   call project#list#HighlightNoResults()
+  call matchadd('Keyword', '^\* \S\+')
 endfunction
 
 function! s:Open(item, cmd, input)
+  if has_key(a:item, 'separator')
+    return
+  endif
   if has_key(a:item, 'path')
     if !a:item.current && !a:item.bare
       call project#OpenWorktree(a:item.path)
     endif
     return
   endif
-  let name = input('New worktree name (also the branch name): ')
+  let name = input('Worktree and branch name: ')
   if empty(name)
     return
   endif
@@ -60,7 +71,16 @@ function! s:Open(item, cmd, input)
     call project#Warn('Enter a worktree name without a directory path')
     return
   endif
-  call project#CheckedCommand(['git', 'worktree', 'add', '--', s:worktree_dir.'/'.name])
+  let path = project#WorktreeDirectory(s:main_worktree).'/'.name
+  let [code, _] = project#CheckedCommand(['git', 'worktree', 'add', '--', path])
+  if code
+    return
+  endif
+  if project#OpenWorktree(path)
+    call project#Warn('Created worktree ['.name.']. Open it later with :ProjectGitWorktree')
+  else
+    call project#Info('Switched to new worktree ['.name.'] at '.project#ReplaceHomeWithTide(path))
+  endif
 endfunction
 
 function! s:Remove(state)

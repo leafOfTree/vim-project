@@ -230,9 +230,9 @@ of the selected lines with a range, with the diff aside.
 Go back to a branch with |:ProjectGitBranch|.
 
 |:ProjectGitWorktree| lists worktrees by branch and path. Type to filter,
-press <CR> to open one as a project, or select New Worktree to create one.
+press <CR> to open one as a project, or select New Worktree to create and open one.
 Enter a name to use for the directory and branch. New worktrees are stored
-under config_home/worktrees/, grouped by repository.
+in the main project's config directory under worktrees/.
 <C-d> removes the selected worktree after confirmation. Git keeps dirty
 and locked worktrees. Configure the key in list_mappings_git_worktree.
 
