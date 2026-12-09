@@ -84,7 +84,7 @@ let s:default.list_mappings_run_tasks = {
 let s:default.list_mappings_git = {
       \'checkout_revision':     "\<c-o>",
       \}
-let s:default.list_mappings_git_worktree = {'remove_worktree': "\<c-o>"}
+let s:default.list_mappings_git_worktree = {'remove_worktree': "\<c-d>"}
 let s:default.list_mappings_git_branch = {
       \'merge_branch':     "\<c-o>",
       \}

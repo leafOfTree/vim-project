@@ -233,7 +233,7 @@ Go back to a branch with |:ProjectGitBranch|.
 press <CR> to open one as a project, or select New Worktree to create one.
 Enter a name to use for the directory and branch. New worktrees are stored
 under config_home/worktrees/, grouped by repository.
-<C-o> removes the selected worktree after confirmation. Git keeps dirty
+<C-d> removes the selected worktree after confirmation. Git keeps dirty
 and locked worktrees. Configure the key in list_mappings_git_worktree.
 
 |:ProjectGitBranch| lists branches. <CR> switches to the selected one, or
