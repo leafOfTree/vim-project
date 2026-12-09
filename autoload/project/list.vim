@@ -416,7 +416,7 @@ function! project#list#Tabulate(list, keys, ...)
     let column = {}
     for key in a:keys
       if has_key(item, key)
-        let value = project#ReplaceHomeWithTide(item[key])
+        let value = key ==# 'path' ? project#DisplayPath(item[key]) : project#ReplaceHomeWithTide(item[key])
         let column[key] = value
 
         if !has_key(max, key) || strdisplaywidth(value) > max[key]

@@ -196,6 +196,18 @@ function! project#ReplaceHomeWithTide(path)
   return result
 endfunction
 
+" Short labels for UI paths only. Keep the original path for Git and Vim.
+function! project#DisplayPath(path)
+  if !empty($vim_project) && (a:path ==# $vim_project || stridx(a:path, $vim_project.'/') == 0)
+    return project#ReplaceHomeWithTide(a:path)
+  endif
+  let root = substitute($vim_project_config, '/\+$', '', '')
+  if !empty(root) && (a:path ==# root || stridx(a:path, root.'/') == 0)
+    return '$vim_project_config'.strpart(a:path, strlen(root))
+  endif
+  return project#ReplaceHomeWithTide(a:path)
+endfunction
+
 function! s:RemoveProjectPath(path)
   let result = substitute(a:path, $vim_project, '', '')
   if result != a:path
@@ -1239,7 +1251,7 @@ function! project#ShowProjectInfo()
   endif
 
   call s:Info('Name: '.s:project.name)
-  call s:Info('Path: '.project#ReplaceHomeWithTide(s:project.path))
+  call s:Info('Path: '.project#DisplayPath(s:project.path))
   call s:Info('config_home: '.project#config#Get('config_home'))
   call s:Info('project_base: '.join(project#config#Get('project_base'), ', '))
   call s:Info('Include: '.string(project#config#Get('include')))

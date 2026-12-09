@@ -101,8 +101,11 @@ function! Test_open_linked_worktree_from_picker()
     ProjectGitWorktree
     let path = storage.'/demo'
     call assert_equal('demo', trim(s:Git(path, 'branch --show-current')))
-    call assert_match('Switched to new worktree \[demo\]', execute('messages'))
+    call assert_true(stridx(execute('messages'), 'Switched to new worktree [demo] at '.project#ReplaceHomeWithTide(path)) >= 0)
     call assert_equal(resolve(path), resolve($vim_project))
+    call assert_equal(project#ReplaceHomeWithTide(path.'/src'), project#DisplayPath(path.'/src'))
+    call assert_equal(project#ReplaceHomeWithTide(storage.'/second'), project#DisplayPath(storage.'/second'))
+    call assert_equal('$vim_project_config/init.vim', project#DisplayPath($vim_project_config.'/init.vim'))
     call feedkeys("\<C-u>New Worktree\<CR>second\<CR>", 't')
     ProjectGitWorktree
     call assert_equal('second', trim(s:Git(storage.'/second', 'branch --show-current')))

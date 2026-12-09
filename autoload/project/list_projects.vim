@@ -142,7 +142,7 @@ function! s:FilterProjectsList(list, filter)
   let fields = [
         \'name',
         \{ 'type': 'note', 'Get': {item -> get(item.option, 'note', v:null)} },
-        \{ 'type': 'path', 'Get': {item -> project#ReplaceHomeWithTide(item.path)} },
+        \{ 'type': 'path', 'Get': {item -> project#DisplayPath(item.path)} },
         \{ 'type': 'full_path', 'Get': {item -> project#ReplaceHomeWithTide(item.path.item.name)} },
         \]
   return project#util#FuzzyScore(a:list, a:filter, fields, {

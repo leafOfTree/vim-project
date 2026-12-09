@@ -232,7 +232,8 @@ Go back to a branch with |:ProjectGitBranch|.
 |:ProjectGitWorktree| lists worktrees by branch and path. Type to filter,
 press <CR> to open one as a project, or select New Worktree to create and open one.
 Enter a name to use for the directory and branch. New worktrees are stored
-in the main project's config directory under worktrees/.
+in the main project's config directory under worktrees/. Config paths use
+$vim_project_config. The current checkout keeps its usual path.
 <C-d> removes the selected worktree after confirmation. Git keeps dirty
 and locked worktrees. Configure the key in list_mappings_git_worktree.
 

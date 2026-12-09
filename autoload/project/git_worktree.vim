@@ -26,7 +26,7 @@ function! project#git_worktree#Show()
   let s:items = []
   for idx in range(len(worktrees))
     let item = worktrees[idx]
-    let item.row = (item.current ? '* ' : '  ').columns[idx].label.'  '.project#ReplaceHomeWithTide(item.path)
+    let item.row = (item.current ? '* ' : '  ').columns[idx].label.'  '.project#DisplayPath(item.path)
     if item.current
       call add(s:items, item)
     else
@@ -45,7 +45,7 @@ endfunction
 
 function! s:Update(input)
   let state = project#list#State()
-  let state.list = filter(copy(s:items), {_, item -> stridx(tolower(item.row), tolower(a:input)) >= 0})
+  let state.list = filter(copy(s:items), {_, item -> stridx(tolower(item.row), tolower(a:input)) >= 0 || stridx(tolower(get(item, 'path', '')), tolower(a:input)) >= 0})
   call project#list#Show(map(copy(state.list), {_, item -> item.row}), a:input)
   call project#list#HighlightCurrentLine(len(state.list))
   call project#list#HighlightInputChars(a:input)
@@ -79,7 +79,7 @@ function! s:Open(item, cmd, input)
   if project#OpenWorktree(path)
     call project#Warn('Created worktree ['.name.']. Open it later with :ProjectGitWorktree')
   else
-    call project#Info('Switched to new worktree ['.name.'] at '.project#ReplaceHomeWithTide(path))
+    call project#Info('Switched to new worktree ['.name.'] at '.project#DisplayPath(path))
   endif
 endfunction
 
@@ -88,7 +88,7 @@ function! s:Remove(state)
   if !has_key(item, 'path') || item.current || item.bare
     return ''
   endif
-  if confirm('Remove worktree '.item.path.'?', "&Yes\n&No", 2) == 1
+  if confirm('Remove worktree '.project#DisplayPath(item.path).'?', "&Yes\n&No", 2) == 1
     let [code, out, errors] = project#RunCommand(['git', 'worktree', 'remove', '--', item.path])
     if code
       call project#list#SetInfoOnClose(join(errors + out, ' '))
