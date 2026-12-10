@@ -97,14 +97,18 @@ function! Test_open_linked_worktree_from_picker()
   let repo = s:OpenRepo('worktree picker', 'feature.txt')
   let storage = $vim_project_config.'/worktrees'
   try
+    call system('GIT_COMMITTER_DATE=2001-01-01T00:00:00Z git -C '.shellescape(repo).' commit -q --amend --no-edit')
+    call assert_equal(0, v:shell_error)
     let detached = fnamemodify(repo, ':h').'/detached'
     call s:Git(repo, 'worktree add -q --detach '.shellescape(detached).' feature')
     call feedkeys("\<Esc>", 't')
     ProjectGitWorktree
     let items = Helper_ScriptVar('autoload/project/git_worktree.vim', 'items')
+    call assert_true(items[0].current)
+    call assert_equal('detached', items[1].label)
     for item in filter(copy(items), 'has_key(v:val, "path")')
       let subject = item.label ==# 'detached' ? 'feature' : 'init'
-      call assert_match(subject.'\s\+t\s\+\d\+s\s', item.row)
+      call assert_match(subject.'\s\+t\s\+\d\+[ys]\s', item.row)
     endfor
     call feedkeys("New Worktree\<CR>demo\<CR>", 't')
     ProjectGitWorktree

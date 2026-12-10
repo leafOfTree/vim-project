@@ -27,12 +27,12 @@ function! project#git_worktree#Show()
   endif
   let s:main_worktree = worktrees[0].path
   if !empty(commits)
-    let cmd = ['git', 'log', '--no-walk', '--no-notes', '--no-show-signature', '--format=%H%x09%an%x09%cr%x09%s']
+    let cmd = ['git', 'log', '--no-walk', '--no-notes', '--no-show-signature', '--format=%H%x09%an%x09%cr%x09%ct%x09%s']
     for line in project#CommandOutput(cmd + keys(commits) + ['--'], 0)
       let fields = split(line, "\t", 1)
-      if len(fields) >= 4
+      if len(fields) >= 5
         let commits[fields[0]] = {'author': fields[1], 'date': project#ShortenDate(fields[2]),
-              \'message': join(fields[3:], ' ')}
+              \'timestamp': str2nr(fields[3]), 'message': join(fields[4:], ' ')}
       endif
     endfor
   endif
@@ -49,19 +49,15 @@ function! project#git_worktree#Show()
   endfor
   let widths[0] = min([widths[0], max([10, &columns / 5])])
   let widths[1] = min([widths[1], max([20, &columns / 3])])
+  call sort(worktrees, {a, b -> get(a, 'timestamp', -1) - get(b, 'timestamp', -1)})
   let columns = project#list#TabulateFixed(worktrees, ['label', 'message', 'author', 'date'], widths)
-  let s:items = []
   for idx in range(len(worktrees))
     let item = worktrees[idx]
     let col = columns[idx]
     let item.row = (item.current ? '* ' : '  ').join([col.label, col.message, col.author,
           \col.date, project#DisplayPath(item.path)], ' ')
-    if item.current
-      call add(s:items, item)
-    else
-      call insert(s:items, item)
-    endif
   endfor
+  let s:items = worktrees
   call add(s:items, {'separator': 1, 'row': '  '.repeat('-', 46)})
   call add(s:items, {'row': '+ New Worktree'})
   call project#list#Open({

@@ -212,7 +212,7 @@ Merge conflicts: a pull or branch merge that stops on conflicts opens the Unmerg
 
 - `:ProjectGitLog` searches commits by message, author or hash, with the changed files of the selected one beside it.
 - `:ProjectGitFileHistory` shows the commits of the current file, or of the selected lines, with their diffs.
-- `:ProjectGitWorktree` lists each worktree with its latest commit subject, author, relative commit time and path. Press Enter to open a worktree or select New Worktree and enter a branch name to create one in the main project’s config directory under `worktrees/`. Press <kbd>Ctrl-d</kbd> to remove the selected worktree after confirmation. Its branch is kept.
+- `:ProjectGitWorktree` lists each worktree with its latest commit subject, author, relative commit time and path, with the newest commit at the bottom. Press Enter to open a worktree or select New Worktree and enter a branch name to create one in the main project’s config directory under `worktrees/`. Press <kbd>Ctrl-d</kbd> to remove the selected worktree after confirmation. Its branch is kept.
 - `:ProjectGitBranch` switches, creates and merges branches. It fetches remotes in the background and refreshes the list when done.
 - `:ProjectGitTag` checks out and creates tags.
 
