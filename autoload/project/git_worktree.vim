@@ -5,11 +5,15 @@ function! project#git_worktree#Show()
   endif
   let root = get(project#CommandOutput(['git', 'rev-parse', '--show-toplevel'], 0), 0, '')
   let worktrees = []
+  let commits = {}
   for line in lines
     if line =~# '^worktree '
       let path = strpart(line, 9)
       let item = {'path': path, 'label': '', 'bare': 0, 'current': resolve(path) ==# resolve(root)}
       call add(worktrees, item)
+    elseif line =~# '^HEAD [0-9a-f]\+$' && line !~# '^HEAD 0\+$'
+      let item.head = strpart(line, 5)
+      let commits[item.head] = {}
     elseif line =~# '^branch refs/heads/'
       let item.label = strpart(line, 18)
     elseif line ==# 'detached' || line ==# 'bare'
@@ -22,11 +26,36 @@ function! project#git_worktree#Show()
     return
   endif
   let s:main_worktree = worktrees[0].path
-  let columns = project#list#Tabulate(worktrees, ['label'])
+  if !empty(commits)
+    let cmd = ['git', 'log', '--no-walk', '--no-notes', '--no-show-signature', '--format=%H%x09%an%x09%cr%x09%s']
+    for line in project#CommandOutput(cmd + keys(commits) + ['--'], 0)
+      let fields = split(line, "\t", 1)
+      if len(fields) >= 4
+        let commits[fields[0]] = {'author': fields[1], 'date': project#ShortenDate(fields[2]),
+              \'message': join(fields[3:], ' ')}
+      endif
+    endfor
+  endif
+  let widths = [0, 0, 10, 0]
+  for item in worktrees
+    call extend(item, get(commits, get(item, 'head', ''), {}))
+    for key in ['message', 'author', 'date']
+      let item[key] = get(item, key, '')
+    endfor
+    let widths[0] = max([widths[0], strdisplaywidth(item.label)])
+    let widths[1] = max([widths[1], strdisplaywidth(item.message)])
+    let widths[3] = max([widths[3], strdisplaywidth(item.date)])
+    let item.search = join([item.label, item.message, item.author, item.date, item.path], ' ')
+  endfor
+  let widths[0] = min([widths[0], max([10, &columns / 5])])
+  let widths[1] = min([widths[1], max([20, &columns / 3])])
+  let columns = project#list#TabulateFixed(worktrees, ['label', 'message', 'author', 'date'], widths)
   let s:items = []
   for idx in range(len(worktrees))
     let item = worktrees[idx]
-    let item.row = (item.current ? '* ' : '  ').columns[idx].label.'  '.project#DisplayPath(item.path)
+    let col = columns[idx]
+    let item.row = (item.current ? '* ' : '  ').join([col.label, col.message, col.author,
+          \col.date, project#DisplayPath(item.path)], ' ')
     if item.current
       call add(s:items, item)
     else
@@ -45,10 +74,10 @@ endfunction
 
 function! s:Update(input)
   let state = project#list#State()
-  let state.list = filter(copy(s:items), {_, item -> stridx(tolower(item.row), tolower(a:input)) >= 0 || stridx(tolower(get(item, 'path', '')), tolower(a:input)) >= 0})
+  let state.list = filter(copy(s:items), {_, item -> stridx(tolower(item.row), tolower(a:input)) >= 0 || stridx(tolower(get(item, 'search', '')), tolower(a:input)) >= 0})
   call project#list#Show(map(copy(state.list), {_, item -> item.row}), a:input)
   call project#list#HighlightCurrentLine(len(state.list))
-  call project#list#HighlightInputChars(a:input)
+  call project#list#HighlightInputWords(a:input)
   call project#list#HighlightNoResults()
   call matchadd('Keyword', '^\* \S\+')
 endfunction

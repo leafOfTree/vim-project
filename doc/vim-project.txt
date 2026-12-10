@@ -229,7 +229,8 @@ of the selected lines with a range, with the diff aside.
     <C-o>   check out the selected revision ("list_mappings_git")
 Go back to a branch with |:ProjectGitBranch|.
 
-|:ProjectGitWorktree| lists worktrees by branch and path. Type to filter,
+|:ProjectGitWorktree| shows the branch, commit subject, author, relative time and path
+for each worktree. Type to filter,
 press <CR> to open one as a project, or select New Worktree to create and open one.
 Enter a name to use for the directory and branch. New worktrees are stored
 in the main project's config directory under worktrees/. Config paths use
