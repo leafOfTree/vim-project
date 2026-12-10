@@ -36,7 +36,7 @@ function! project#git_worktree#Show()
       endif
     endfor
   endif
-  let widths = [0, 0, 10, 0]
+  let widths = [0, 0, 0]
   for item in worktrees
     call extend(item, get(commits, get(item, 'head', ''), {}))
     for key in ['message', 'author', 'date']
@@ -44,17 +44,17 @@ function! project#git_worktree#Show()
     endfor
     let widths[0] = max([widths[0], strdisplaywidth(item.label)])
     let widths[1] = max([widths[1], strdisplaywidth(item.message)])
-    let widths[3] = max([widths[3], strdisplaywidth(item.date)])
+    let widths[2] = max([widths[2], strdisplaywidth(item.date)])
     let item.search = join([item.label, item.message, item.author, item.date, item.path], ' ')
   endfor
   let widths[0] = min([widths[0], max([10, &columns / 5])])
   let widths[1] = min([widths[1], max([20, &columns / 3])])
   call sort(worktrees, {a, b -> get(a, 'timestamp', -1) - get(b, 'timestamp', -1)})
-  let columns = project#list#TabulateFixed(worktrees, ['label', 'message', 'author', 'date'], widths)
+  let columns = project#list#TabulateFixed(worktrees, ['label', 'message', 'date'], widths)
   for idx in range(len(worktrees))
     let item = worktrees[idx]
     let col = columns[idx]
-    let item.row = (item.current ? '* ' : '  ').join([col.label, col.message, col.author,
+    let item.row = (item.current ? '* ' : '  ').join([col.label, col.message,
           \col.date, project#DisplayPath(item.path)], ' ')
   endfor
   let s:items = worktrees

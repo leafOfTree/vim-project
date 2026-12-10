@@ -108,7 +108,7 @@ function! Test_open_linked_worktree_from_picker()
     call assert_equal('detached', items[1].label)
     for item in filter(copy(items), 'has_key(v:val, "path")')
       let subject = item.label ==# 'detached' ? 'feature' : 'init'
-      call assert_match(subject.'\s\+t\s\+\d\+[ys]\s', item.row)
+      call assert_match(subject.'\s\+\d\+[ys]\s', item.row)
     endfor
     call feedkeys("New Worktree\<CR>demo\<CR>", 't')
     ProjectGitWorktree
